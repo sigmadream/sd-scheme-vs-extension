@@ -31,23 +31,23 @@
 (factorial 5)
 (factorial 10)
 
-;; 5. 절댓값 함수
-(define (abs x)
+;; 5. 절댓값 함수 (R7RS 내장 abs를 가리지 않도록 my-abs로 정의)
+(define (my-abs x)
   (if (< x 0)
       (- x)
       x))
 
-(abs -5)
-(abs 5)
+(my-abs -5)
+(my-abs 5)
 
-;; 6. 최댓값 함수
-(define (max a b)
+;; 6. 최댓값 함수 (R7RS 내장 max를 가리지 않도록 my-max로 정의)
+(define (my-max a b)
   (if (> a b)
       a
       b))
 
-(max 10 20)
-(max 100 50)
+(my-max 10 20)
+(my-max 100 50)
 
 ;; 7. 거듭제곱 함수
 (define (power base exp)
@@ -64,3 +64,9 @@
 
 (apply-twice square 3)
 (apply-twice double 5)
+
+;; 9. 가변 인자 함수 (R7RS 점 나머지 인자)
+(define (sum-all . nums)
+  (apply + nums))
+
+(sum-all 1 2 3 4 5)

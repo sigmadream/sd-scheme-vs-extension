@@ -1,0 +1,105 @@
+============================================================
+테스트 결과: r7rs-control.scheme
+============================================================
+실행 시간: 2026. 12. 7. 오후 7:08:45
+총 표현식: 23
+성공: 23
+실패: 0
+상태: ✅ 성공
+============================================================
+
+[1/23] (define (sum-all . nums)
+  (apply + nums))
+
+[2/23] (sum-all 1 2 3 4 5)
+=> 15
+
+[3/23] (define (head-and-rest first . rest)
+  (list first (length rest) rest))
+
+[4/23] (head-and-rest 'a 'b 'c 'd)
+=> (a 3 (b c d))
+
+[5/23] (define (make-counter start)
+  (let ((count start))
+    (lambda ()
+      (set! count (+ count 1))
+      count)))
+
+[6/23] (define c1 (make-counter 0))
+
+[7/23] (define c2 (make-counter 100))
+
+[8/23] (list (c1) (c1) (c2) (c1))
+=> (1 2 101 3)
+
+[9/23] (define (is-even-number? n)
+  (define (even-local? k)
+    (if (zero? k) #t (odd-local? (- k 1))))
+  (define (odd-local? k)
+    (if (zero? k) #f (even-local? (- k 1))))
+  (even-local? (abs n)))
+
+[10/23] (is-even-number? 42)
+=> #t
+
+[11/23] (is-even-number? 17)
+=> #f
+
+[12/23] (define (sum-tail n acc)
+  (if (zero? n)
+      acc
+      (sum-tail (- n 1) (+ acc n))))
+
+[13/23] (sum-tail 100000 0)
+=> 5000050000
+
+[14/23] (let loop ((nums '(3 -2 1 6 -5 0))
+           (nonneg '())
+           (neg '()))
+  (cond
+    ((null? nums) (list (reverse nonneg) (reverse neg)))
+    ((>= (car nums) 0)
+     (loop (cdr nums) (cons (car nums) nonneg) neg))
+    (else
+     (loop (cdr nums) nonneg (cons (car nums) neg)))))
+=> ((3 1 6 0) (-2 -5))
+
+[15/23] (do ((vec (make-vector 5))
+     (i 0 (+ i 1)))
+    ((= i 5) vec)
+  (vector-set! vec i (* i i)))
+=> #(0 1 4 9 16)
+
+[16/23] (let-values (((q r) (floor/ 17 5)))
+  (list 'quotient q 'remainder r))
+=> (quotient 3 remainder 2)
+
+[17/23] (let-values (((root rem) (exact-integer-sqrt 50)))
+  (list 'root root 'remainder rem))
+=> (root 7 remainder 1)
+
+[18/23] (define (my-filter pred lst)
+  (let loop ((xs lst) (acc '()))
+    (cond
+      ((null? xs) (reverse acc))
+      ((pred (car xs)) (loop (cdr xs) (cons (car xs) acc)))
+      (else (loop (cdr xs) acc)))))
+
+[19/23] (define (my-fold-left fn init lst)
+  (let loop ((xs lst) (acc init))
+    (if (null? xs)
+        acc
+        (loop (cdr xs) (fn acc (car xs))))))
+
+[20/23] (define sample '(1 2 3 4 5 6 7 8 9 10))
+
+[21/23] (my-filter even? sample)
+=> (2 4 6 8 10)
+
+[22/23] (my-fold-left + 0 (my-filter odd? sample))
+=> 25
+
+[23/23] (map + '(1 2 3) '(10 20 30 40))
+=> (11 22 33)
+

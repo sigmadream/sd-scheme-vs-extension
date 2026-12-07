@@ -1,0 +1,10 @@
+{
+	"command.run.title": "sdScheme: Run All Code",
+	"command.runSelection.title": "sdScheme: Run Selection",
+	"command.clearOutput.title": "sdScheme: Clear Output",
+	"command.showEnvironment.title": "sdScheme: Show Environment",
+	"command.resetEnvironment.title": "sdScheme: Reset Environment",
+	"config.title": "sdScheme",
+	"config.maxExecutionSteps.description": "Maximum evaluation steps before aborting a possible infinite loop (minimum 1000).",
+	"config.resetOnRun.description": "Reset the R7RS environment automatically before running the entire file."
+}

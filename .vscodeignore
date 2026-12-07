@@ -1,12 +1,20 @@
 .vscode/**
 .vscode-test/**
 out/test/**
+out/r7rs-test.*
+out/test-runner.*
 
 src/**
+ref/**
+examples/**
+test-results/**
 .gitignore
 .yarnrc
 vsc-extension-quickstart.md
+TODO.md
+README_KR.md
 **/tsconfig.json
 **/.eslintrc.json
+**/eslint.config.mjs
 **/*.map
 **/*.ts

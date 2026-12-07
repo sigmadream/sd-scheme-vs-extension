@@ -1,0 +1,118 @@
+============================================================
+테스트 결과: r7rs-data.scheme
+============================================================
+실행 시간: 2026. 12. 7. 오후 7:08:45
+총 표현식: 36
+성공: 36
+실패: 0
+상태: ✅ 성공
+============================================================
+
+[1/36] (cons 'a 'b)
+=> (a . b)
+
+[2/36] (pair? '(a . b))
+=> #t
+
+[3/36] (list? '(a . b))
+=> #f
+
+[4/36] (list? '(a b c))
+=> #t
+
+[5/36] (let ((p (cons 1 2)))
+  (set-car! p 10)
+  (set-cdr! p 20)
+  p)
+=> (10 . 20)
+
+[6/36] (define table '((apple 1000) (banana 1500) (cherry 2000)))
+
+[7/36] (cadr (assoc 'banana table))
+=> 1500
+
+[8/36] (member "B" '("a" "b" "c") string-ci=?)
+=> ("b" "c")
+
+[9/36] (list-ref '(10 20 30 40) 2)
+=> 30
+
+[10/36] (list-tail '(10 20 30 40) 2)
+=> (30 40)
+
+[11/36] (symbol? 'hello)
+=> #t
+
+[12/36] (symbol->string '|two words|)
+=> "two words"
+
+[13/36] (string->symbol "dynamic-sym")
+=> dynamic-sym
+
+[14/36] (char=? #\A #\x41)
+=> #t
+
+[15/36] (char-ci=? #\a #\A)
+=> #t
+
+[16/36] (char->integer #\A)
+=> 65
+
+[17/36] (integer->char 65)
+=> #\A
+
+[18/36] (define greeting (string-copy "Hello, Scheme!"))
+
+[19/36] (string-length greeting)
+=> 14
+
+[20/36] (string-ref greeting 0)
+=> #\H
+
+[21/36] (substring greeting 7 13)
+=> "Scheme"
+
+[22/36] (string-upcase "r7rs scheme")
+=> "R7RS SCHEME"
+
+[23/36] (string-map char-downcase "AbCdEf")
+=> "abcdef"
+
+[24/36] (define vec (vector 10 20 30 40))
+
+[25/36] (vector-length vec)
+=> 4
+
+[26/36] (vector-ref vec 2)
+=> 30
+
+[27/36] (vector-set! vec 2 300)
+
+[28/36] vec
+=> #(10 20 300 40)
+
+[29/36] (vector-map + '#(1 2 3) '#(10 20 30 40))
+=> #(11 22 33)
+
+[30/36] (vector->list vec)
+=> (10 20 300 40)
+
+[31/36] (define bv (string->utf8 "R7RS-λ"))
+
+[32/36] (bytevector? bv)
+=> #t
+
+[33/36] (bytevector-length bv)
+=> 7
+
+[34/36] (utf8->string bv)
+=> "R7RS-λ"
+
+[35/36] (let ((x 10)
+      (xs '(20 30 40)))
+  `(start ,x ,@xs end))
+=> (start 10 20 30 40 end)
+
+[36/36] `#(1 ,(+ 1 1) ,@(list 3 4) 5)
+=> #(1 2 3 4 5)
+

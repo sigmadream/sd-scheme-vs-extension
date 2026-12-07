@@ -1,16 +1,19 @@
 {
 	"compilerOptions": {
 		"module": "commonjs",
-		"target": "es6",
+		"target": "ES2022",
 		"outDir": "out",
 		"lib": [
-			"es6"
+			"ES2022"
 		],
-		"noImplicitAny": false,
+		"types": [
+			"node"
+		],
 		"declaration": true,
 		"sourceMap": true,
 		"rootDir": "src",
 		"strict": true,
+		"esModuleInterop": true
 	},
 	"exclude": [
 		"node_modules",

@@ -1,0 +1,10 @@
+{
+	"command.run.title": "sdScheme: 전체 코드 실행",
+	"command.runSelection.title": "sdScheme: 선택 영역 실행",
+	"command.clearOutput.title": "sdScheme: 출력 지우기",
+	"command.showEnvironment.title": "sdScheme: 현재 환경 변수 보기",
+	"command.resetEnvironment.title": "sdScheme: 실행 환경 초기화",
+	"config.title": "sdScheme",
+	"config.maxExecutionSteps.description": "무한 루프 방지를 위한 최대 평가 스텝 수입니다(최소 1000).",
+	"config.resetOnRun.description": "전체 파일을 실행하기 전에 R7RS 실행 환경을 자동으로 초기화합니다."
+}

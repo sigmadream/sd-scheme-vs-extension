@@ -6,20 +6,21 @@
 (define numbers (list 1 2 3 4 5))
 (define fruits (list "apple" "banana" "cherry"))
 
-;; 2. 리스트 접근
+;; 2. 리스트 접근 (car, cdr 및 R7RS 합성 접근자 cadr)
 (car numbers)
 (cdr numbers)
 (car (cdr numbers))
+(cadr numbers)
 
-;; 3. 리스트 검사
+;; 3. 리스트 검사 (R7RS 빈 리스트는 '())
 (list? numbers)
-(null? (list))
+(null? '())
 (pair? numbers)
-(pair? (list))
+(pair? '())
 
 ;; 4. 리스트 길이
 (length numbers)
-(length (list))
+(length '())
 
 ;; 5. 리스트 연결
 (define list1 (list 1 2 3))
@@ -53,15 +54,20 @@
 
 (add-to-list 6 numbers)
 
-;; 10. 리스트에 요소가 있는지 확인
+;; 10. 리스트에 요소가 있는지 확인 (equal?로 숫자·문자열 모두 지원)
 (define (member? item lst)
   (cond
     ((null? lst) #f)
-    ((= (car lst) item) #t)
+    ((equal? (car lst) item) #t)
     (else (member? item (cdr lst)))))
 
 (member? 3 numbers)
 (member? 10 numbers)
+(member? "banana" fruits)
+
+;; R7RS 내장 member는 찾은 위치의 부분 리스트 또는 #f를 반환
+(member 3 numbers)
+(member "cherry" fruits)
 
 ;; 11. 중첩 리스트
 (define nested (list (list 1 2) (list 3 4) (list 5 6)))

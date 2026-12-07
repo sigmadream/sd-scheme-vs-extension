@@ -1,6 +1,8 @@
 # sdScheme VSCode Extension
 
-> A minimal Scheme interpreter VSCode extension designed to help students easily practice functional programming.
+> A minimal R7RS Scheme interpreter VSCode extension designed to help students easily practice functional programming.
+
+Language: English | [한국어](README_KR.md)
 
 ## Prerequisites
 
@@ -116,10 +118,16 @@ npm run lint
 
 ## Testing
 
-Run all example files in the `examples/` folder:
+Run the R7RS unit test suite:
 
 ```bash
 npm test
+```
+
+Run all example files in the `examples/` folder:
+
+```bash
+npm run test:examples
 ```
 
 Run a specific example file:
@@ -128,14 +136,14 @@ Run a specific example file:
 npm run test:file basics.scheme
 ```
 
-Test results are displayed in the console, and detailed logs are saved in the `test-results/` folder.
+Example test results are displayed in the console, and detailed logs are saved in the `test-results/` folder.
 
 ## Packaging
 
 Package the extension as a `.vsix` file:
 
 ```bash
-npm install -g vsce
+npm install -g @vscode/vsce
 vsce package
 ```
 
@@ -156,6 +164,7 @@ The generated `.vsix` file can be installed in VSCode or published to the market
      - `sdScheme: Run Selection` - Execute only the selected code
      - `sdScheme: Clear Output` - Clear the output channel
      - `sdScheme: Show Environment` - View currently defined variables and functions
+     - `sdScheme: Reset Environment` - Reset the R7RS execution environment
 4. Check the results in the "Scheme" channel of the Output panel
 
 ### Key Features
@@ -193,41 +202,101 @@ Output:
 
 Use the `sdScheme: Show Environment` command to view all currently defined variables and functions.
 
+### Extension Settings
+
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `sdscheme.maxExecutionSteps` | number | `2000000` | Maximum evaluation steps before aborting a possible infinite loop (minimum `1000`) |
+| `sdscheme.resetOnRun` | boolean | `false` | Automatically reset the R7RS environment before running the entire file |
+
 ### Supported Scheme Features
 
 #### Basic Operations
 
-- Arithmetic: `+`, `-`, `*`, `/`, `remainder`, `modulo`
-- Comparison: `=`, `>`, `<`, `>=`, `<=`, `equal?`, `eq?`
-- Logical: `not`, `and`, `or`
+- Arithmetic: `+`, `-`, `*`, `/`, `floor/`, `truncate/`, `remainder`, `modulo`, `gcd`, `lcm` (exact integers and rationals supported)
+- Comparison: `=`, `>`, `<`, `>=`, `<=`, `equal?`, `eqv?`, `eq?`
+- Logical: `not`, `and`, `or` (only `#f` is false in R7RS pure mode)
 
 #### List Manipulation
 
-- Creation: `list`, `cons`
-- Access: `car`, `cdr`
+- Creation: `list`, `cons`, `'()` (empty list)
+- Access: `car`, `cdr`, `cadr`..`cddddr`, `list-ref`, `list-tail`
 - Inspection: `list?`, `null?`, `pair?`
-- Manipulation: `append`, `reverse`, `length`
-- Higher-order functions: `map`, `filter`, `fold`/`reduce`, `apply`
+- Manipulation: `append`, `reverse`, `length`, `set-car!`, `set-cdr!`
+- Higher-order functions: `map` (single & multi-list), `for-each`, `apply`
 
 #### Control Structures
 
-- Conditionals: `if`, `cond`
-- Local variables: `let`, `let*`
-- Sequential execution: `begin`
+- Conditionals: `if`, `cond`, `case`, `when`, `unless`
+- Local variables: `let` (including named `let`), `let*`, `letrec`, `letrec*`, `let-values`, `let*-values`
+- Iteration and sequencing: `do`, `begin`
 
 #### Function Definition
 
-- `lambda`: Anonymous functions
-- `define`: Variable and function definitions
+- `lambda`: Anonymous functions (fixed, variadic, and dotted rest parameters)
+- `define`, `define-values`: Variable and function definitions (including internal `define` and proper tail recursion)
 - `set!`: Variable reassignment
+
+#### Editor and Extension Features
+
+- R7RS syntax highlighting (`.scheme`, `.scm`, `.rkt`)
+- Auto-completion and hover documentation for R7RS forms, procedures, and current environment bindings
+- Configurable settings: `sdscheme.maxExecutionSteps` and `sdscheme.resetOnRun`
+- Localized commands and output messages (English / Korean)
 
 #### Other
 
-- `quote`: Literal expressions
-- `display`: Output function
-- Math functions (sin, cos, sqrt, etc.)
-- Boolean literals: `#t` (true), `#f` (false)
-- `null`: Empty list literal
+- `quote` (`'`), `quasiquote` (`` ` ``), `unquote` (`,`), `unquote-splicing` (`,@`)
+- `display`, `write`, `newline`, and string ports
+- Exact rational arithmetic, arbitrary-precision integers, and math functions (`sin`, `cos`, `sqrt`, `expt`, etc.)
+- Boolean literals: `#t`/`#true`, `#f`/`#false`
+- Empty list literal: `'()` (non-standard `null` is removed in R7RS pure mode)
+
+## R7RS Standard Compliance
+
+This interpreter implements a pure R7RS-small subset based on the Revised7 Report on the Algorithmic Language Scheme (`ref/r7rs-draft-7.pdf`). Non-standard legacy bindings (`null`, `filter`, `fold`, `reduce`, `pi`, `e`) are removed in R7RS pure mode.
+
+### Lexical Conventions and Reader (R7RS Section 2, 7.1)
+
+- Comments: single-line `;`, nested block `#| ... |#`, and datum `#; <datum>`
+- Case sensitivity: case-sensitive identifiers and character names by default, with `#!fold-case` and `#!no-fold-case` directives
+- Quote abbreviations: `'`, `` ` ``, `,`, and `,@`
+- Literals: booleans (`#t`, `#f`, `#true`, `#false`), characters (`#\a`, `#\space`, `#\newline`, `#\x<hex>`), strings with R7RS escape sequences (`\a`, `\b`, `\t`, `\n`, `\r`, `\"`, `\\`, `\|`, `\x<hex>;`, line continuation), vertical-bar symbols (`|...|`), dotted pairs `(a . b)`, vectors `#(...)`, bytevectors `#u8(...)`, and datum labels (`#n=`, `#n#`)
+
+### Core Semantics and Proper Tail Recursion (R7RS Section 3)
+
+- Disjoint types: boolean, pair, symbol, number, char, string, vector, bytevector, port, procedure, empty list `'()`, and `eof-object`
+- Truthiness: only `#f` (`#false`) is treated as false; all other values including `0`, `""`, and `'()` evaluate as true
+- Lexical scoping: chained lexical environments with mutable locations (`set!` updates captured closure bindings)
+- Proper tail recursion: trampoline-based tail call optimization across R7RS tail contexts (`if`, `cond`, `case`, `and`, `or`, `when`, `unless`, `let` family, `begin`, `do`, `apply`, `call-with-values`)
+
+### Expressions and Definitions (R7RS Section 4, 5.3)
+
+- Primitive forms: `quote`, `lambda` (fixed, variadic, and dotted rest parameters), `if`, `set!`, `define`, `define-values`, and internal definitions (`letrec*` semantics)
+- Derived forms: `cond` (including `=>` and single-test clauses), `case` (including `=>` and `else =>`), short-circuit `and` and `or`, `when`, `unless`, `let`, named `let`, `let*`, `letrec`, `letrec*`, `let-values`, `let*-values`, `begin`, `do`, and nested `quasiquote`
+
+### Numerical Tower — Real Subset (R7RS Section 6.2)
+
+- Supported number types: exact arbitrary-precision integers, exact rationals (reduced fractions such as `3/4`), and inexact IEEE 754 real numbers (`+inf.0`, `-inf.0`, `+nan.0`, `-0.0`)
+- Prefixes and comparisons: `#b`, `#o`, `#d`, `#x`, `#e`, `#i` prefixes and transitive variadic comparisons (`=`, `<`, `>`, `<=`, `>=`)
+- Operations: `+`, `-`, `*`, `/`, `abs`, `min`, `max`, `floor/`, `floor-quotient`, `floor-remainder`, `truncate/`, `truncate-quotient`, `truncate-remainder`, `quotient`, `remainder`, `modulo`, `gcd`, `lcm`, `numerator`, `denominator`, `floor`, `ceiling`, `truncate`, `round` (round-to-even), `rationalize`, `square`, `sqrt`, `exact-integer-sqrt`, `expt`, `exact`, `inexact`, `number->string`, `string->number`, and real transcendental procedures (`exp`, `log`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`)
+- Scope note: complex numbers are not included (real subset only)
+
+### Standard Procedures and Ports (R7RS Section 6.1, 6.3–6.13)
+
+- Equivalence predicates: `eq?`, `eqv?`, and cycle-safe `equal?`
+- Pairs and lists: `cons`, `car`, `cdr`, `set-car!`, `set-cdr!`, `caar` through `cddddr`, cycle-safe `list?`, `make-list`, `list`, `length`, `append`, `reverse`, `list-tail`, `list-ref`, `list-set!`, `list-copy`, `memq`, `memv`, `member`, `assq`, `assv`, `assoc`
+- Symbols, characters, strings, vectors, and bytevectors: standard predicates, accessors, mutators, slice copy/fill operations, case-insensitive comparisons, and UTF-8 conversion (`utf8->string`, `string->utf8`)
+- Control and multiple values: `procedure?`, variadic `apply`, multi-sequence `map`, `for-each`, `string-map`, `string-for-each`, `vector-map`, `vector-for-each` (terminating on the shortest sequence), `values`, `call-with-values`, `error`
+- Ports and I/O: string and bytevector ports (`open-input-string`, `open-output-string`, `get-output-string`, `open-input-bytevector`, `open-output-bytevector`, `get-output-bytevector`), `read`, `read-char`, `peek-char`, `read-line`, `write`, `write-simple`, `display`, `newline`, `write-char`, `write-string`, `flush-output-port`
+
+### Not Yet Implemented (Planned)
+
+See [TODO.md](TODO.md) for the detailed roadmap.
+
+- First-class continuations (`call/cc`, `dynamic-wind`), exception handlers (`guard`, `with-exception-handler`, `raise`), and dynamic parameters (`make-parameter`, `parameterize`)
+- Hygienic macros (`define-syntax`, `let-syntax`, `letrec-syntax`, `syntax-rules`, `syntax-error`)
+- Record types (`define-record-type`), lazy evaluation (`delay`, `delay-force`, `force`), `case-lambda`, and library system (`define-library`, `import`, `include`, `cond-expand`)
 
 ## Educational Examples
 
@@ -238,6 +307,9 @@ The project includes various example files in the `examples/` folder:
 - `lists.scheme`: List manipulation
 - `recursion.scheme`: Recursive functions
 - `higher-order.scheme`: Higher-order functions
+- `r7rs-basics.scheme`: R7RS pure mode basics (comments, exact rationals, radix literals, truthiness, short-circuit logic, conditionals)
+- `r7rs-data.scheme`: R7RS data structures (dotted pairs, characters, strings, vectors, bytevectors, quasiquotation)
+- `r7rs-control.scheme`: R7RS procedures, closures, internal definitions, proper tail recursion, `do` loops, and multiple values
 
 You can learn Scheme programming by opening and running each example file.
 

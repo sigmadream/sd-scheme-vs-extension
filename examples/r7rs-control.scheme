@@ -1,0 +1,86 @@
+;; ============================================
+;; R7RS 함수, 바인딩, 클로저 및 꼬리 재귀 예제
+;; ============================================
+
+; 1. 가변 인자 및 점 나머지 인자
+(define (sum-all . nums)
+  (apply + nums))
+(sum-all 1 2 3 4 5)
+
+(define (head-and-rest first . rest)
+  (list first (length rest) rest))
+(head-and-rest 'a 'b 'c 'd)
+
+; 2. 렉시컬 클로저와 set!을 이용한 상태 캡슐화
+(define (make-counter start)
+  (let ((count start))
+    (lambda ()
+      (set! count (+ count 1))
+      count)))
+
+(define c1 (make-counter 0))
+(define c2 (make-counter 100))
+(list (c1) (c1) (c2) (c1))
+
+; 3. 내부 define (상호 재귀 지원)
+(define (is-even-number? n)
+  (define (even-local? k)
+    (if (zero? k) #t (odd-local? (- k 1))))
+  (define (odd-local? k)
+    (if (zero? k) #f (even-local? (- k 1))))
+  (even-local? (abs n)))
+
+(is-even-number? 42)
+(is-even-number? 17)
+
+; 4. 적절한 꼬리 재귀 (100,000회 반복도 스택 오버플로 없이 실행)
+(define (sum-tail n acc)
+  (if (zero? n)
+      acc
+      (sum-tail (- n 1) (+ acc n))))
+(sum-tail 100000 0)
+
+; 5. 이름 있는 let (named let)을 이용한 리스트 분할
+(let loop ((nums '(3 -2 1 6 -5 0))
+           (nonneg '())
+           (neg '()))
+  (cond
+    ((null? nums) (list (reverse nonneg) (reverse neg)))
+    ((>= (car nums) 0)
+     (loop (cdr nums) (cons (car nums) nonneg) neg))
+    (else
+     (loop (cdr nums) nonneg (cons (car nums) neg)))))
+
+; 6. do 루프
+(do ((vec (make-vector 5))
+     (i 0 (+ i 1)))
+    ((= i 5) vec)
+  (vector-set! vec i (* i i)))
+
+; 7. 다중 반환값 (values, let-values, define-values)
+(let-values (((q r) (floor/ 17 5)))
+  (list 'quotient q 'remainder r))
+
+(let-values (((root rem) (exact-integer-sqrt 50)))
+  (list 'root root 'remainder rem))
+
+; 8. R7RS 순수 문법으로 직접 구현하는 고차 함수 (filter, fold-left)
+(define (my-filter pred lst)
+  (let loop ((xs lst) (acc '()))
+    (cond
+      ((null? xs) (reverse acc))
+      ((pred (car xs)) (loop (cdr xs) (cons (car xs) acc)))
+      (else (loop (cdr xs) acc)))))
+
+(define (my-fold-left fn init lst)
+  (let loop ((xs lst) (acc init))
+    (if (null? xs)
+        acc
+        (loop (cdr xs) (fn acc (car xs))))))
+
+(define sample '(1 2 3 4 5 6 7 8 9 10))
+(my-filter even? sample)
+(my-fold-left + 0 (my-filter odd? sample))
+
+; 9. 다중 리스트 map (최단 리스트 길이에 맞춰 종료)
+(map + '(1 2 3) '(10 20 30 40))

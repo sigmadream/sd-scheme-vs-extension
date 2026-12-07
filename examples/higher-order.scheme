@@ -13,15 +13,31 @@
 (define (double x) (* 2 x))
 (map double numbers)
 
-;; 2. filter - 조건을 만족하는 요소만 필터링
-(define (even? x) (= (remainder x 2) 0))
+;; R7RS 다중 리스트 map
+(map + '(1 2 3) '(4 5 6))
+
+;; 2. filter - 순수 R7RS에는 기본 내장되지 않으므로 꼬리 재귀로 직접 정의
+(define (filter pred lst)
+  (let loop ((xs lst) (acc '()))
+    (cond
+      ((null? xs) (reverse acc))
+      ((pred (car xs)) (loop (cdr xs) (cons (car xs) acc)))
+      (else (loop (cdr xs) acc)))))
+
+;; 내장 even? 술어로 짝수만 필터링
 (filter even? numbers)
 
 ;; 5보다 큰 수만 필터링
 (define (greater-than-5 x) (> x 5))
 (filter greater-than-5 (list 3 6 2 8 1 9))
 
-;; 3. fold/reduce - 리스트를 하나의 값으로 축약
+;; 3. fold - 순수 R7RS에는 기본 내장되지 않으므로 꼬리 재귀로 직접 정의
+(define (fold fn init lst)
+  (let loop ((xs lst) (acc init))
+    (if (null? xs)
+        acc
+        (loop (cdr xs) (fn acc (car xs))))))
+
 (define (add x y) (+ x y))
 (fold add 0 numbers)
 
@@ -39,7 +55,7 @@
 ;; 5. 커스텀 고차 함수 - 두 리스트를 결합
 (define (zip-with f lst1 lst2)
   (if (or (null? lst1) (null? lst2))
-      (list)
+      '()
       (cons (f (car lst1) (car lst2))
             (zip-with f (cdr lst1) (cdr lst2)))))
 
@@ -93,7 +109,7 @@
 ;; 10. 리스트의 각 요소를 변환하는 고차 함수
 (define (transform-list f lst)
   (if (null? lst)
-      (list)
+      '()
       (cons (f (car lst))
             (transform-list f (cdr lst)))))
 

@@ -41,7 +41,7 @@
 ;; 5. 리스트 뒤집기 (재귀)
 (define (reverse-rec lst)
   (if (null? lst)
-      (list)
+      '()
       (append (reverse-rec (cdr lst))
               (list (car lst)))))
 
@@ -64,19 +64,19 @@
 (power 2 8)
 (power 3 4)
 
-;; 8. 최대공약수 (유클리드 알고리즘)
-(define (gcd a b)
+;; 8. 최대공약수 (유클리드 알고리즘, R7RS 내장 gcd와 구분해 gcd-rec으로 정의)
+(define (gcd-rec a b)
   (if (= b 0)
       a
-      (gcd b (remainder a b))))
+      (gcd-rec b (remainder a b))))
 
-(gcd 48 18)
-(gcd 100 25)
+(gcd-rec 48 18)
+(gcd-rec 100 25)
 
 ;; 9. 리스트 평탄화 (중첩 리스트를 평탄화)
 (define (flatten lst)
   (cond
-    ((null? lst) (list))
+    ((null? lst) '())
     ((list? (car lst))
      (append (flatten (car lst))
              (flatten (cdr lst))))
@@ -92,3 +92,20 @@
       (nth (- n 1) (cdr lst))))
 
 (nth 2 (list 10 20 30 40 50))
+
+;; 11. R7RS 적절한 꼬리 재귀 (스택 오버플로 없이 큰 값 계산)
+(define (factorial-tail n)
+  (let loop ((k n) (acc 1))
+    (if (= k 0)
+        acc
+        (loop (- k 1) (* k acc)))))
+
+(factorial-tail 20)
+
+(define (fibonacci-tail n)
+  (let loop ((k n) (a 0) (b 1))
+    (if (= k 0)
+        a
+        (loop (- k 1) b (+ a b)))))
+
+(fibonacci-tail 30)

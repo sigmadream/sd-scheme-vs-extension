@@ -1,0 +1,60 @@
+;; ============================================
+;; R7RS 자료구조와 준인용 예제
+;; ============================================
+
+; 1. 점 쌍(dotted pair)과 리스트 변이
+(cons 'a 'b)
+(pair? '(a . b))
+(list? '(a . b))
+(list? '(a b c))
+
+(let ((p (cons 1 2)))
+  (set-car! p 10)
+  (set-cdr! p 20)
+  p)
+
+; 2. 리스트 탐색 및 합성 접근자 (caar ~ cddddr)
+(define table '((apple 1000) (banana 1500) (cherry 2000)))
+(cadr (assoc 'banana table))
+(member "B" '("a" "b" "c") string-ci=?)
+(list-ref '(10 20 30 40) 2)
+(list-tail '(10 20 30 40) 2)
+
+; 3. 심볼과 문자
+(symbol? 'hello)
+(symbol->string '|two words|)
+(string->symbol "dynamic-sym")
+(char=? #\A #\x41)
+(char-ci=? #\a #\A)
+(char->integer #\A)
+(integer->char 65)
+
+; 4. 문자열 조작
+(define greeting (string-copy "Hello, Scheme!"))
+(string-length greeting)
+(string-ref greeting 0)
+(substring greeting 7 13)
+(string-upcase "r7rs scheme")
+(string-map char-downcase "AbCdEf")
+
+; 5. 벡터 (#(...))
+(define vec (vector 10 20 30 40))
+(vector-length vec)
+(vector-ref vec 2)
+(vector-set! vec 2 300)
+vec
+(vector-map + '#(1 2 3) '#(10 20 30 40))
+(vector->list vec)
+
+; 6. 바이트벡터 (#u8(...)) 및 UTF-8 변환
+(define bv (string->utf8 "R7RS-λ"))
+(bytevector? bv)
+(bytevector-length bv)
+(utf8->string bv)
+
+; 7. 준인용 (quasiquote, unquote, unquote-splicing)
+(let ((x 10)
+      (xs '(20 30 40)))
+  `(start ,x ,@xs end))
+
+`#(1 ,(+ 1 1) ,@(list 3 4) 5)
